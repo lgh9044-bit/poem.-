@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>공리적 시학: 현존성-심도 다양체 모형</title>
+  <style>
+    /*
+      Design Philosophy: Mathematical Brutalism / Academic Laboratory Interface
+      File Role: Standalone GitHub Pages replacement for the Axiomatic Poetics 3D model.
+      Core Rule: X = textual sequence, Y = axiomatic/thematic presence, Z = affective-structural depth.
+      Ask before each visual choice: Does this reinforce or dilute the y/z independence of Axiomatic Poetics?
+    */
+
+    :root {
+      --bg: #070807;
+      --panel: rgba(7, 8, 7, 0.76);
+      --panel-strong: rgba(10, 12, 11, 0.9);
+      --paper: #f4efe3;
+      --ink: #e8e2d4;
+      --muted: #9a9488;
+      --line: rgba(244, 239, 227, 0.18);
+      --presence: #39a5ff;
+      --depth-positive: #d0843f;
+      --depth-negative: #6ffcff;
+      --danger: #d85b5b;
+      --void: #d6b247;
+      --knot: #a774ff;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.52);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 73% 35%, rgba(57, 165, 255, 0.11), transparent 32%),
+        radial-gradient(circle at 30% 80%, rgba(208, 132, 63, 0.09), transparent 36%),
+        linear-gradient(180deg, #090a09 0%, #030403 100%);
+      color: var(--ink);
+      font-family: Pretendard, "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    canvas { display: block; }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.13;
+      mix-blend-mode: screen;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(circle at center, black 0%, transparent 78%);
+    }
+
+    .panel {
+      position: fixed;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+      border-radius: 2px;
+      pointer-events: auto;
+    }
+
+    .theory-panel {
+      top: 18px;
+      left: 18px;
+      width: min(340px, calc(100vw - 36px));
+      padding: 12px 12px 11px;
+    }
+
+    .reading-panel {
+      top: 18px;
+      right: 18px;
+      width: min(315px, calc(100vw - 36px));
+      padding: 12px;
+    }
+
+    .control-panel {
+      left: 18px;
+      bottom: 18px;
+      width: min(420px, calc(100vw - 36px));
+      padding: 11px 12px;
+    }
+
+    h1, h2, p { margin: 0; }
+
+    h1 {
+      font-family: "Noto Serif KR", "Times New Roman", serif;
+      font-size: 0.95rem;
+      letter-spacing: -0.02em;
+      color: var(--paper);
+      line-height: 1.35;
+    }
+
+    h2 {
+      font-family: "Noto Serif KR", "Times New Roman", serif;
+      font-size: 0.86rem;
+      color: var(--paper);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--presence);
+      font-family: "IBM Plex Mono", "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: var(--presence);
+      box-shadow: 0 0 16px rgba(57, 165, 255, 0.8);
+    }
+
+    .meta {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 0.72rem;
+      line-height: 1.45;
+    }
+
+    .axis-table, .type-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 9px;
+      font-size: 0.68rem;
+      line-height: 1.35;
+    }
+
+    .axis-table th, .axis-table td,
+    .type-table th, .type-table td {
+      padding: 5px 4px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .axis-table th, .type-table th {
+      color: var(--paper);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .axis-x { color: var(--paper); }
+    .axis-y { color: var(--presence); }
+    .axis-z { color: var(--depth-positive); }
+
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 16px 1fr;
+      gap: 5px 7px;
+      margin-top: 9px;
+      font-size: 0.68rem;
+      color: var(--ink);
+      line-height: 1.35;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      margin-top: 2px;
+      border: 1px solid rgba(255,255,255,0.24);
+      box-shadow: 0 0 14px currentColor;
+    }
+
+    .swatch.tube { background: var(--depth-negative); color: var(--depth-negative); }
+    .swatch.grid { background: #00ff7f; color: #00ff7f; }
+    .swatch.void { background: var(--void); color: var(--void); }
+    .swatch.knot { background: var(--knot); color: var(--knot); }
+
+    .reading-body {
+      display: grid;
+      gap: 10px;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .reading-value {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin: 2px 0;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      padding: 7px;
+      background: rgba(255,255,255,0.035);
+    }
+
+    .metric strong {
+      display: block;
+      font-family: "IBM Plex Mono", "JetBrains Mono", monospace;
+      font-size: 0.98rem;
+      margin-top: 2px;
+    }
+
+    .metric.y strong { color: var(--presence); }
+    .metric.z strong { color: var(--depth-positive); }
+
+    .badge {
+      display: inline-flex;
+      width: fit-content;
+      border: 1px solid var(--line);
+      padding: 5px 8px;
+      color: var(--paper);
+      background: rgba(244, 239, 227, 0.06);
+      font-size: 0.72rem;
+      font-family: "IBM Plex Mono", "JetBrains Mono", monospace;
+    }
+
+    .quote {
+      color: var(--paper);
+      border-left: 2px solid var(--presence);
+      padding-left: 10px;
+      font-family: "Noto Serif KR", serif;
+    }
+
+    .control-row {
+      display: grid;
+      grid-template-columns: 78px 1fr 46px;
+      align-items: center;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 0.78rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--presence);
+    }
+
+    .formula {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-family: "IBM Plex Mono", "JetBrains Mono", monospace;
+      font-size: 0.64rem;
+      line-height: 1.55;
+    }
+
+    .hint {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.74rem;
+      line-height: 1.45;
+    }
+
+    .axis-label {
+      position: fixed;
+      pointer-events: none;
+      color: var(--paper);
+      font-family: "IBM Plex Mono", "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-shadow: 0 0 12px rgba(0,0,0,0.9);
+    }
+
+    .axis-label.y { color: var(--presence); top: 47%; left: 51%; }
+    .axis-label.z { color: var(--depth-positive); top: 61%; left: 58%; }
+    .axis-label.x { color: var(--paper); bottom: 30%; right: 24%; }
+
+    @media (max-width: 860px) {
+      .reading-panel { top: auto; bottom: 18px; right: 18px; }
+      .control-panel { display: none; }
+      .theory-panel { width: calc(100vw - 36px); }
+      .axis-table, .legend-grid { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <section class="panel theory-panel" aria-label="공리적 시학 좌표계 설명">
+    <div class="eyebrow">Axiomatic Poetics Lab</div>
+    <h1>공리적 시학: 현존성-심도 다양체 모형</h1>
+    <p class="meta"><strong>텍스트:</strong> 김언, 「사랑」 · <strong>모드:</strong> 균형 중심 가중치 · <strong>목표:</strong> 2차원 텍스트를 3차원 비평 공간으로 매립한다.</p>
+
+    <table class="axis-table">
+      <thead>
+        <tr><th>축</th><th>최종 정의</th><th>코드 좌표</th></tr>
+      </thead>
+      <tbody>
+        <tr><th class="axis-x">X</th><td>시의 선형적 진행</td><td><code>x</code></td></tr>
+        <tr><th class="axis-y">Y</th><td>공리 또는 주제의 현존성</td><td><code>presenceY</code></td></tr>
+        <tr><th class="axis-z">Z</th><td>정동·구조적 심도</td><td><code>depthZ</code></td></tr>
+      </tbody>
+    </table>
+
+    <div class="legend-grid" aria-label="기하학 렌즈 범례">
+      <span class="swatch tube"></span><span>청록색 튜브: 거시적 장, 곧 <em>f = u + v</em>의 비평 공간</span>
+      <span class="swatch grid"></span><span>에메랄드 격자: 층위 충돌 또는 리만 곡면적 파열</span>
+      <span class="swatch void"></span><span>황금색 구: 침묵의 Void, 낮은 현존성/높은 심도 후보</span>
+      <span class="swatch knot"></span><span>보라색 선: 결말과 시작이 되감기는 매듭형 시간성</span>
+    </div>
+  </section>
+
+  <section class="panel reading-panel" aria-label="선택 구절 분석">
+    <h2>선택 구절 판정</h2>
+    <div id="readingBody" class="reading-body">
+      <span class="badge">Point 1</span>
+      <p class="quote">구절 포인트를 클릭하면 y값, z값, 유형 판정, 비평적 의미가 이곳에 표시된다.</p>
+      <div class="reading-value">
+        <div class="metric y">현존성 y<strong>0.00</strong></div>
+        <div class="metric z">심도 z<strong>0.00</strong></div>
+      </div>
+      <p>대기 중. 먼저 궤적 위의 작은 점을 선택해라.</p>
+    </div>
+  </section>
+
+  <section class="panel control-panel" aria-label="가중치 조정">
+    <h2>z값 산출 가중치</h2>
+    <div class="control-row">
+      <label for="alpha">α 독자</label>
+      <input id="alpha" type="range" min="0" max="1" step="0.05" value="0.5" />
+      <span id="alphaValue">0.50</span>
+    </div>
+    <div class="control-row">
+      <label for="beta">β 텍스트</label>
+      <input id="beta" type="range" min="0" max="1" step="0.05" value="0.5" />
+      <span id="betaValue">0.50</span>
+    </div>
+    <div class="formula">
+      yᵢ = (Tᵢ + Cᵢ + Aᵢ + Dᵢ) / 4<br />
+      zᵢ = dᵢ [ αaᵢ + β((mᵢ+pᵢ+sᵢ+eᵢ)/4) ] × visualScale
+    </div>
+    <p class="hint">α를 움직이면 β는 1−α로 자동 보정된다. 이는 독자 중심, 텍스트 중심, 균형 중심 가중치를 한 화면에서 비교하기 위한 장치다.</p>
+  </section>
+
+  <div class="axis-label x">X: textual sequence</div>
+  <div class="axis-label y">Y: presence</div>
+  <div class="axis-label z">Z: depth</div>
+  <div class="grain"></div>
+
+  <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.150.1/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.150.1/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const Z_VISUAL_SCALE = 4.0;
+    const X_SPACING = 2.0;
+    const Y_VISUAL_SCALE = 12.0;
+    const Y_CENTER = 0.5;
+
+    const colors = {
+      paper: 0xf4efe3,
+      presence: 0x39a5ff,
+      depthPositive: 0xd0843f,
+      depthNegative: 0x6ffcff,
+      grid: 0x00ff7f,
+      void: 0xd6b247,
+      knot: 0xa774ff
+    };
+
+    /*
+      데이터 입력 원칙:
+      - T, C, A, D는 y값, 곧 공리/주제의 현존성을 산출한다.
+      - d, a, m, p, s, e는 z값, 곧 정동·구조적 심도를 산출한다.
+      - 현재 값은 기존 페이지의 y_val/z_val 궤적을 보존하도록 역산한 초기값이다.
+      - 실제 분석이 완성되면 각 구절의 T,C,A,D,a,m,p,s,e를 개별 판정값으로 교체하면 된다.
+    */
+    const poemData = [
+      makeDatum(1, 0.58, -2.63, "구절 1", "초기 조건이 제시되며 부정적 심도의 바닥을 연다."),
+      makeDatum(2, 0.75, -2.13, "구절 2", "주제의 현존성이 강화되지만 심도는 아직 완만하다."),
+      makeDatum(3, 0.83, -3.50, "구절 3", "높은 현존성과 깊은 하강이 함께 나타난다."),
+      makeDatum(4, 0.75, -3.75, "구절 4", "층위 충돌이 강해지는 리만 곡면 후보 지점이다."),
+      makeDatum(5, 0.70, -3.50, "구절 5", "공리의 현존이 유지되는 가운데 정동 압력이 지속된다."),
+      makeDatum(6, 0.63, -2.88, "구절 6", "현존성은 낮아지지만 구조적 저항은 남아 있다."),
+      makeDatum(7, 0.93, -3.25, "구절 7", "핵심 명제형 구절에 가까운 중심 압력점이다."),
+      makeDatum(8, 0.58, -2.25, "구절 8", "명시성은 약하지만 이면의 정동은 사라지지 않는다."),
+      makeDatum(9, 0.83,  2.25, "구절 9", "정동 방향이 상승으로 전환되는 희망적 도약 지점이다."),
+      makeDatum(10, 0.83, 1.75, "구절 10", "현존성은 높고 심도는 양의 방향으로 잔류한다."),
+      makeDatum(11, 1.00, -2.50, "구절 11", "주제가 가장 직접적으로 현존하며 다시 하강한다."),
+      makeDatum(12, 0.85, -2.50, "구절 12", "높은 현존성이 부정적 심도와 결합한다."),
+      makeDatum(13, 0.80, -2.88, "구절 13", "결말 이전의 압축된 구조적 저항이 나타난다."),
+      makeDatum(14, 0.48, -3.50, "구절 14", "낮은 현존성과 높은 심도가 결합하는 침묵의 Void 후보이다.")
+    ];
+
+    function makeDatum(x, yPreset, zPreset, phrase, note) {
+      const absRaw = Math.min(1, Math.abs(zPreset) / Z_VISUAL_SCALE);
+      const d = zPreset >= 0 ? 1 : -1;
+      return {
+        x,
+        phrase,
+        note,
+        T: yPreset,
+        C: yPreset,
+        A: yPreset,
+        D: yPreset,
+        d,
+        a: absRaw,
+        m: absRaw,
+        p: absRaw,
+        s: absRaw,
+        e: absRaw
+      };
+    }
+
+    function calcPresence(datum) {
+      return (datum.T + datum.C + datum.A + datum.D) / 4;
+    }
+
+    function calcDepth(datum, alpha, beta) {
+      const structure = (datum.m + datum.p + datum.s + datum.e) / 4;
+      return datum.d * (alpha * datum.a + beta * structure) * Z_VISUAL_SCALE;
+    }
+
+    function classifyPoint(presence, depth) {
+      const highPresence = presence >= 0.7;
+      const highDepth = Math.abs(depth) >= 2.5;
+      if (highPresence && highDepth) {
+        return {
+          type: "핵심 명제형 구절",
+          meaning: "공리의 표면 현존성과 정동·구조적 심도가 동시에 강하게 작동하는 중심점이다."
+        };
+      }
+      if (highPresence && !highDepth) {
+        return {
+          type: "선언형 구절",
+          meaning: "주제는 명확히 말해지지만, 그 아래의 구조적 압력은 상대적으로 완만하다."
+        };
+      }
+      if (!highPresence && highDepth) {
+        return {
+          type: "암시형 구절",
+          meaning: "공리적 시학이 가장 중요하게 보는 지점이다. 주제를 직접 말하지 않으면서 이면의 심도가 강하게 발생한다."
+        };
+      }
+      return {
+        type: "장식형 또는 연결형 구절",
+        meaning: "현존성과 심도가 모두 약한 편이며, 주변 구절을 연결하거나 호흡을 조절하는 기능을 맡을 수 있다."
+      };
+    }
+
+    function toVector(datum, alpha, beta) {
+      const presence = calcPresence(datum);
+      const depth = calcDepth(datum, alpha, beta);
+      return new THREE.Vector3(
+        (datum.x - 7.5) * X_SPACING,
+        (presence - Y_CENTER) * Y_VISUAL_SCALE,
+        depth * 1.45
+      );
+    }
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x070807, 0.026);
+
+    const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(4, 8, 32);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.28;
+    controls.minDistance = 14;
+    controls.maxDistance = 60;
+
+    scene.add(new THREE.AmbientLight(0xf4efe3, 0.26));
+
+    const presenceLight = new THREE.PointLight(colors.presence, 1.25, 70);
+    presenceLight.position.set(0, 12, 12);
+    scene.add(presenceLight);
+
+    const depthLight = new THREE.PointLight(colors.depthPositive, 0.85, 70);
+    depthLight.position.set(-8, -8, 16);
+    scene.add(depthLight);
+
+    const axisGroup = new THREE.Group();
+    scene.add(axisGroup);
+    drawAxis(new THREE.Vector3(-16, 0, 0), new THREE.Vector3(16, 0, 0), colors.paper);
+    drawAxis(new THREE.Vector3(0, -7, 0), new THREE.Vector3(0, 7, 0), colors.presence);
+    drawAxis(new THREE.Vector3(0, 0, -8), new THREE.Vector3(0, 0, 8), colors.depthPositive);
+
+    function drawAxis(start, end, color) {
+      const geo = new THREE.BufferGeometry().setFromPoints([start, end]);
+      const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.68 });
+      axisGroup.add(new THREE.Line(geo, mat));
+    }
+
+    const zeroPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 18),
+      new THREE.MeshBasicMaterial({ color: 0xf4efe3, transparent: true, opacity: 0.055, side: THREE.DoubleSide })
+    );
+    zeroPlane.rotation.x = Math.PI / 2;
+    zeroPlane.position.y = 0;
+    scene.add(zeroPlane);
+
+    const xGrid = new THREE.GridHelper(34, 17, 0xf4efe3, 0xf4efe3);
+    xGrid.material.transparent = true;
+    xGrid.material.opacity = 0.09;
+    scene.add(xGrid);
+
+    let alpha = 0.5;
+    let beta = 0.5;
+    let points = [];
+    let curve;
+    let tube;
+    let centerLine;
+    let pointCloud;
+    let riemannGrid;
+    let voidSphere;
+    let knotLine;
+
+    const alphaInput = document.querySelector("#alpha");
+    const betaInput = document.querySelector("#beta");
+    const alphaValue = document.querySelector("#alphaValue");
+    const betaValue = document.querySelector("#betaValue");
+    const readingBody = document.querySelector("#readingBody");
+
+    buildSceneObjects();
+    updateReading(0);
+
+    alphaInput.addEventListener("input", () => {
+      alpha = Number(alphaInput.value);
+      beta = Number((1 - alpha).toFixed(2));
+      betaInput.value = String(beta);
+      syncWeights();
+      rebuildGeometry();
+    });
+
+    betaInput.addEventListener("input", () => {
+      beta = Number(betaInput.value);
+      alpha = Number((1 - beta).toFixed(2));
+      alphaInput.value = String(alpha);
+      syncWeights();
+      rebuildGeometry();
+    });
+
+    function syncWeights() {
+      alphaValue.textContent = alpha.toFixed(2);
+      betaValue.textContent = beta.toFixed(2);
+    }
+
+    function buildSceneObjects() {
+      points = poemData.map(d => toVector(d, alpha, beta));
+      curve = new THREE.CatmullRomCurve3(points);
+
+      tube = new THREE.Mesh(
+        new THREE.TubeGeometry(curve, 160, 0.68, 22, false),
+        new THREE.MeshPhysicalMaterial({
+          color: colors.depthNegative,
+          emissive: colors.depthNegative,
+          emissiveIntensity: 0.42,
+          transparent: true,
+          opacity: 0.58,
+          roughness: 0.16,
+          metalness: 0.02,
+          transmission: 0.32,
+          thickness: 1.6
+        })
+      );
+      scene.add(tube);
+
+      centerLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(curve.getPoints(240)),
+        new THREE.LineBasicMaterial({ color: colors.depthNegative, transparent: true, opacity: 0.96 })
+      );
+      scene.add(centerLine);
+
+      pointCloud = new THREE.Points(
+        new THREE.BufferGeometry().setFromPoints(points),
+        new THREE.PointsMaterial({ color: colors.paper, size: 0.34, transparent: true, opacity: 0.95 })
+      );
+      scene.add(pointCloud);
+
+      riemannGrid = new THREE.GridHelper(6, 12, colors.grid, colors.grid);
+      riemannGrid.material.transparent = true;
+      riemannGrid.material.opacity = 0.42;
+      riemannGrid.rotation.x = Math.PI / 2;
+      scene.add(riemannGrid);
+
+      voidSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(1.45, 36, 36),
+        new THREE.MeshStandardMaterial({ color: colors.void, wireframe: true, transparent: true, opacity: 0.68 })
+      );
+      scene.add(voidSphere);
+
+      knotLine = new THREE.Line(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: colors.knot, transparent: true, opacity: 0.85 })
+      );
+      scene.add(knotLine);
+
+      placeLensObjects();
+    }
+
+    function rebuildGeometry() {
+      points = poemData.map(d => toVector(d, alpha, beta));
+      curve = new THREE.CatmullRomCurve3(points);
+
+      tube.geometry.dispose();
+      tube.geometry = new THREE.TubeGeometry(curve, 160, 0.68, 22, false);
+
+      centerLine.geometry.dispose();
+      centerLine.geometry = new THREE.BufferGeometry().setFromPoints(curve.getPoints(240));
+
+      pointCloud.geometry.dispose();
+      pointCloud.geometry = new THREE.BufferGeometry().setFromPoints(points);
+
+      placeLensObjects();
+    }
+
+    function placeLensObjects() {
+      const riemannPoint = points[3];
+      riemannGrid.position.copy(riemannPoint);
+
+      const voidPoint = points[13];
+      voidSphere.position.set(voidPoint.x, voidPoint.y - 1.4, voidPoint.z - 1.6);
+
+      const startPoint = points[0];
+      const endPoint = points[13];
+      const controlPoint = new THREE.Vector3(0, -7.5, -8.5);
+      const knotCurve = new THREE.QuadraticBezierCurve3(endPoint, controlPoint, startPoint);
+      knotLine.geometry.dispose();
+      knotLine.geometry = new THREE.BufferGeometry().setFromPoints(knotCurve.getPoints(80));
+    }
+
+    const raycaster = new THREE.Raycaster();
+    raycaster.params.Points.threshold = 0.85;
+    const mouse = new THREE.Vector2();
+
+    renderer.domElement.addEventListener("click", event => {
+      mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObject(pointCloud);
+      if (hits.length > 0) {
+        updateReading(hits[0].index);
+      }
+    });
+
+    function updateReading(index) {
+      const datum = poemData[index];
+      const y = calcPresence(datum);
+      const z = calcDepth(datum, alpha, beta);
+      const verdict = classifyPoint(y, z);
+      const direction = z >= 0 ? "상승/확장" : "하강/응축";
+      readingBody.innerHTML = `
+        <span class="badge">Point ${datum.x} · ${verdict.type}</span>
+        <p class="quote">${datum.phrase}</p>
+        <div class="reading-value">
+          <div class="metric y">현존성 y<strong>${y.toFixed(2)}</strong></div>
+          <div class="metric z">심도 z<strong>${z.toFixed(2)}</strong></div>
+        </div>
+        <p><strong>정동 방향:</strong> ${direction}</p>
+        <p>${verdict.meaning}</p>
+        <p class="hint">${datum.note}</p>
+      `;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      controls.update();
+      voidSphere.rotation.x += 0.006;
+      voidSphere.rotation.y += 0.009;
+      riemannGrid.rotation.z += 0.0018;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
